@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Abhishek Meena — Full-Stack Developer</title>
+    <meta
+      name="description"
+      content="Full-stack developer building fast, practical web apps and AI-powered Chrome extensions with React, Next.js, TypeScript, and Node.js."
+    />
+    <meta name="author" content="Abhishek Meena" />
+    <meta property="og:title" content="Abhishek Meena — Full-Stack Developer" />
+    <meta
+      property="og:description"
+      content="Full-stack developer building fast, practical web apps and AI-powered Chrome extensions with React, Next.js, TypeScript, and Node.js."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Abhishek Meena — Full-Stack Developer" />
+    <meta
+      name="twitter:description"
+      content="Full-stack developer building fast, practical web apps and AI-powered Chrome extensions."
+    />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0b0b0c"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("theme");
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+          const isDark = saved ? saved === "dark" : prefersDark;
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.style.colorScheme = isDark
+            ? "dark"
+            : "light";
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
