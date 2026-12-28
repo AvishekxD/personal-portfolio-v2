@@ -31,6 +31,12 @@ export const SITE = {
     "I build fast, practical web apps with React, Next.js, TypeScript, and Node.js — plus AI-powered Chrome extensions that remove everyday friction.",
   about:
     "With a Master of Computer Applications (MCA) behind me, I focus on clean full-stack architecture, thoughtful UI, and strong fundamentals in data structures and system design. I enjoy taking ideas from a rough sketch to fast, reliable software people actually enjoy using.",
+  atAGlance: [
+    { label: "Focus", value: "Full-stack & AI tools" },
+    { label: "Strength", value: "React, TypeScript, DSA" },
+    { label: "Based in", value: "India · IST" },
+  ],
+  now: "Building AI-powered Chrome extensions and refining frontend craft.",
   education: {
     degree: "Master of Computer Applications (MCA)",
     institution: "Amity University Rajasthan",

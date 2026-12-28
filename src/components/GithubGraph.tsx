@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { m } from "framer-motion";
+import { animate, m, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { SITE } from "../data/portfolio";
 
@@ -77,6 +77,34 @@ function writeCache(payload: ContributionResponse) {
   } catch {}
 }
 
+function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: "some" });
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(value);
+      return;
+    }
+
+    const controls = animate(0, value, {
+      duration: 0.75,
+      ease: EASE,
+      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    });
+    return () => controls.stop();
+  }, [inView, value]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {display}
+      {suffix}
+    </span>
+  );
+}
+
 export function GithubGraph() {
   const [data, setData] = useState<ContributionResponse | null>(() => readCache());
   const [error, setError] = useState(false);
@@ -109,77 +137,83 @@ export function GithubGraph() {
     return () => controller.abort();
   }, [data]);
 
-  const { weeks, monthLabels, totalCount, activeDays, bestStreak } = useMemo(() => {
-    if (!data?.contributions?.length) {
-      return {
-        weeks: [],
-        monthLabels: [],
-        totalCount: 0,
-        activeDays: 0,
-        bestStreak: 0,
-      };
-    }
+  const { weeks, monthLabels, totalCount, activeDays, bestStreak, peakDay } =
+    useMemo(() => {
+      if (!data?.contributions?.length) {
+        return {
+          weeks: [],
+          monthLabels: [],
+          totalCount: 0,
+          activeDays: 0,
+          bestStreak: 0,
+          peakDay: null as ContributionDay | null,
+        };
+      }
 
-    const days = data.contributions;
-    const firstDate = new Date(`${days[0].date}T00:00:00Z`);
-    const leadingEmpty = firstDate.getUTCDay();
+      const days = data.contributions;
+      const firstDate = new Date(`${days[0].date}T00:00:00Z`);
+      const leadingEmpty = firstDate.getUTCDay();
 
-    const padded: Array<ContributionDay | null> = [
-      ...Array.from({ length: leadingEmpty }, () => null),
-      ...days,
-    ];
+      const padded: Array<ContributionDay | null> = [
+        ...Array.from({ length: leadingEmpty }, () => null),
+        ...days,
+      ];
 
-    const groupedWeeks: Array<Array<ContributionDay | null>> = [];
-    for (let i = 0; i < padded.length; i += 7) {
-      groupedWeeks.push(padded.slice(i, i + 7));
-    }
+      const groupedWeeks: Array<Array<ContributionDay | null>> = [];
+      for (let i = 0; i < padded.length; i += 7) {
+        groupedWeeks.push(padded.slice(i, i + 7));
+      }
 
-    const labels: Array<{ weekIndex: number; label: string }> = [];
-    let lastMonth = -1;
+      const labels: Array<{ weekIndex: number; label: string }> = [];
+      let lastMonth = -1;
 
-    groupedWeeks.forEach((week, weekIndex) => {
-      const firstReal = week.find((d): d is ContributionDay => d !== null);
-      if (!firstReal) return;
-      const date = new Date(`${firstReal.date}T00:00:00Z`);
-      const month = date.getUTCMonth();
-      if (month !== lastMonth) {
-        const label = MONTH_FORMATTER.format(date);
-        if (
-          labels.length === 0 ||
-          weekIndex - labels[labels.length - 1].weekIndex >= 3
-        ) {
-          labels.push({ weekIndex, label });
-          lastMonth = month;
+      groupedWeeks.forEach((week, weekIndex) => {
+        const firstReal = week.find((d): d is ContributionDay => d !== null);
+        if (!firstReal) return;
+        const date = new Date(`${firstReal.date}T00:00:00Z`);
+        const month = date.getUTCMonth();
+        if (month !== lastMonth) {
+          const label = MONTH_FORMATTER.format(date);
+          if (
+            labels.length === 0 ||
+            weekIndex - labels[labels.length - 1].weekIndex >= 3
+          ) {
+            labels.push({ weekIndex, label });
+            lastMonth = month;
+          }
+        }
+      });
+
+      let active = 0;
+      let streak = 0;
+      let maxStreak = 0;
+      let busiest: ContributionDay | null = null;
+
+      for (const d of days) {
+        if (d.count > 0) {
+          active += 1;
+          streak += 1;
+          if (streak > maxStreak) maxStreak = streak;
+          if (!busiest || d.count >= busiest.count) busiest = d;
+        } else {
+          streak = 0;
         }
       }
-    });
 
-    let active = 0;
-    let streak = 0;
-    let maxStreak = 0;
-    for (const d of days) {
-      if (d.count > 0) {
-        active += 1;
-        streak += 1;
-        if (streak > maxStreak) maxStreak = streak;
-      } else {
-        streak = 0;
-      }
-    }
+      const total =
+        typeof data.total?.lastYear === "number"
+          ? data.total.lastYear
+          : days.reduce((sum, d) => sum + d.count, 0);
 
-    const total =
-      typeof data.total?.lastYear === "number"
-        ? data.total.lastYear
-        : days.reduce((sum, d) => sum + d.count, 0);
-
-    return {
-      weeks: groupedWeeks,
-      monthLabels: labels,
-      totalCount: total,
-      activeDays: active,
-      bestStreak: maxStreak,
-    };
-  }, [data]);
+      return {
+        weeks: groupedWeeks,
+        monthLabels: labels,
+        totalCount: total,
+        activeDays: active,
+        bestStreak: maxStreak,
+        peakDay: busiest,
+      };
+    }, [data]);
 
   // Show the most recent weeks by default on smaller screens.
   useEffect(() => {
@@ -220,14 +254,7 @@ export function GithubGraph() {
           rel="noopener noreferrer"
           className="group/link inline-flex items-center gap-1 font-mono text-xs text-ink-muted transition-colors hover:text-ink"
         >
-          {data ? (
-            <span className="tabular-nums">
-              {totalCount} contributions · {activeDays} active days
-              {bestStreak > 1 ? ` · ${bestStreak}d streak` : ""}
-            </span>
-          ) : (
-            <span>@{USERNAME}</span>
-          )}
+          <span>@{USERNAME}</span>
           <ArrowUpRight
             className="h-3.5 w-3.5 transition-transform duration-150 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
             aria-hidden="true"
@@ -235,7 +262,7 @@ export function GithubGraph() {
         </a>
       </div>
 
-      <div className="rounded-md border border-line bg-bg p-3.5 sm:p-4">
+      <div className="rounded-xl border border-line bg-bg p-3.5 sm:p-4">
         {error ? (
           <div className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-ink-secondary">
             <span>Couldn't load the live contribution graph right now.</span>
@@ -251,11 +278,39 @@ export function GithubGraph() {
           </div>
         ) : weeks.length === 0 ? (
           <div
-            className="h-[112px] animate-pulse rounded bg-surface"
+            className="h-[158px] animate-pulse rounded-md bg-surface"
             aria-label="Loading GitHub contribution graph"
           />
         ) : (
           <>
+            {/* #1 Compact 3-stat strip with count-up */}
+            <dl className="mb-3.5 grid grid-cols-3 gap-3 border-b border-line pb-3">
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                  Past year
+                </dt>
+                <dd className="mt-0.5 text-lg font-semibold tracking-tight text-ink">
+                  <CountUp value={totalCount} />
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                  Active days
+                </dt>
+                <dd className="mt-0.5 text-lg font-semibold tracking-tight text-ink">
+                  <CountUp value={activeDays} />
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                  Best streak
+                </dt>
+                <dd className="mt-0.5 text-lg font-semibold tracking-tight text-ink">
+                  <CountUp value={bestStreak} suffix="d" />
+                </dd>
+              </div>
+            </dl>
+
             <div
               ref={scrollRef}
               className="overflow-x-auto pb-1 [scrollbar-width:thin]"
@@ -273,7 +328,7 @@ export function GithubGraph() {
                   ))}
                 </div>
 
-                {/* Contribution grid */}
+                {/* Contribution grid with smooth palette cross-fade */}
                 <div
                   className="flex gap-[2px]"
                   role="group"
@@ -315,7 +370,7 @@ export function GithubGraph() {
                             onFocus={() => setSelectedDay(day)}
                             onBlur={() => setSelectedDay(null)}
                             style={{ backgroundColor: palette[day.level] }}
-                            className="h-[9px] w-[9px] shrink-0 rounded-[2px] transition-transform duration-100 hover:scale-125 focus-visible:scale-125"
+                            className="h-[9px] w-[9px] shrink-0 rounded-[2px] transition-[transform,background-color] duration-200 hover:scale-125 focus-visible:scale-125"
                           />
                         );
                       })}
@@ -326,30 +381,54 @@ export function GithubGraph() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-ink-muted">
+              {/* #3 Hover readout or busiest day summary */}
               <span aria-live="polite" className="tabular-nums">
                 {selectedDay
                   ? `${selectedDay.count} ${
                       selectedDay.count === 1 ? "contribution" : "contributions"
                     } · ${formatDate(selectedDay.date)}`
-                  : "Hover a square to inspect"}
+                  : peakDay
+                    ? `Peak: ${peakDay.count} on ${formatDate(peakDay.date)}`
+                    : "Hover a square to inspect"}
               </span>
 
               <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setTone((t) => (t === "green" ? "mono" : "green"))}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-line px-1.5 py-0.5 text-[10px] text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+                {/* #2 Smooth segmented Green / Mono palette switch */}
+                <div
+                  role="group"
+                  aria-label="Graph color palette"
+                  className="inline-flex items-center rounded border border-line bg-surface/60 p-0.5 text-[10px]"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{
-                      backgroundColor:
-                        tone === "green" ? "var(--status)" : "var(--text)",
-                    }}
-                  />
-                  {tone === "green" ? "Green" : "Mono"}
-                </button>
+                  {(["green", "mono"] as const).map((option) => {
+                    const isActive = tone === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setTone(option)}
+                        className={`relative cursor-pointer rounded-[3px] px-1.5 py-0.5 capitalize transition-colors ${
+                          isActive
+                            ? "text-ink"
+                            : "text-ink-muted hover:text-ink-secondary"
+                        }`}
+                      >
+                        {isActive && (
+                          <m.span
+                            layoutId="gh-palette-pill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 460,
+                              damping: 34,
+                            }}
+                            className="absolute inset-0 rounded-[3px] bg-bg shadow-xs ring-1 ring-line"
+                          />
+                        )}
+                        <span className="relative z-10">{option}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
                 <div className="flex items-center gap-1" aria-hidden="true">
                   <span className="mr-1">Less</span>
@@ -357,7 +436,7 @@ export function GithubGraph() {
                     <span
                       key={level}
                       style={{ backgroundColor: palette[level] }}
-                      className="h-[9px] w-[9px] rounded-[2px]"
+                      className="h-[9px] w-[9px] rounded-[2px] transition-[background-color] duration-200"
                     />
                   ))}
                   <span className="ml-1">More</span>
