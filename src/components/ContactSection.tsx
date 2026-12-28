@@ -106,7 +106,7 @@ export function ContactSection({ onCopied }: ContactSectionProps) {
               id="contact-heading"
               className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted"
             >
-              <span className="mr-2 opacity-50">07</span>Contact
+              <span className="mr-2 opacity-50">08</span>Contact
             </h2>
             <span className="font-mono text-[11px] text-ink-muted">
               Typically replies within 24h

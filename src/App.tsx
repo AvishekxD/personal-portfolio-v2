@@ -12,7 +12,7 @@ import { LiveClock } from "./components/LiveClock";
 import { ProjectsSection } from "./components/ProjectsSection";
 import { StackSection } from "./components/StackSection";
 import { Toast } from "./components/Toast";
-import { SITE, SIDE_SKILLS } from "./data/portfolio";
+import { ACHIEVEMENTS, SITE, SIDE_SKILLS } from "./data/portfolio";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -50,12 +50,6 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domMax} strict>
         <div id="top" className="relative min-h-screen bg-bg text-ink">
-          {/* Subtle masked dot-grid texture behind the top fold */}
-          <div
-            aria-hidden="true"
-            className="ambient-dots pointer-events-none absolute inset-x-0 top-0 h-[340px] opacity-60"
-          />
-
           <Header onOpenPalette={() => setPaletteOpen(true)} />
           <CommandPalette
             open={paletteOpen}
@@ -64,12 +58,11 @@ export function App() {
           />
           <Toast message={toastMessage} />
 
-          <main
-            id="main"
-            className="relative z-10 mx-auto max-w-[680px] px-5 pb-12 pt-10 sm:px-6 sm:pt-14"
-          >
-            {/* Hero */}
+          <main id="main" className="relative z-10 pb-12">
+            {/* Hero (full-bleed background dots, centered 680px content) */}
             <HeroSection onCopied={showToast} />
+
+            <div className="mx-auto max-w-[680px] px-5 sm:px-6">
 
             {/* About */}
             <AboutSection />
@@ -145,8 +138,50 @@ export function App() {
               </p>
             </m.section>
 
+            {/* Achievements */}
+            <m.section
+              id="achievements"
+              aria-labelledby="achievements-heading"
+              className="scroll-mt-20 py-6"
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
+              <h2
+                id="achievements-heading"
+                className="mb-3.5 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted"
+              >
+                <span className="mr-2 opacity-50">07</span>Achievements
+              </h2>
+
+              <ul className="divide-y divide-line border-y border-line">
+                {ACHIEVEMENTS.map((item) => (
+                  <li
+                    key={item.title}
+                    className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
+                        {item.detail}
+                      </p>
+                    </div>
+                    {item.year && (
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
+                        {item.year}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </m.section>
+
             {/* Contact */}
             <ContactSection onCopied={showToast} />
+            </div>
           </main>
 
           <footer className="border-t border-line">

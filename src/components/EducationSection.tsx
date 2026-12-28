@@ -8,7 +8,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const PROFILE_ROWS = [
   { label: "GitHub", handle: "@AvishekxD", href: SITE.socials.github },
   { label: "LinkedIn", handle: "/in/avishek-meena", href: SITE.socials.linkedin },
-  { label: "X", handle: "@AvishekxD", href: SITE.socials.twitter },
+  { label: "X", handle: "@Avishekk_", href: SITE.socials.twitter },
   { label: "LeetCode", handle: "@AvishekxD", href: SITE.socials.leetcode },
 ];
 
@@ -45,27 +45,40 @@ export function EducationSection() {
               transition={{ duration: 0.55, ease: EASE }}
               className="absolute bottom-1 left-[3px] top-1.5 w-px origin-top bg-line-strong"
             />
-            <m.span
-              aria-hidden="true"
-              initial={{ scale: 0, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.3, delay: 0.1, ease: EASE }}
-              className="absolute left-0 top-[6px] h-[7px] w-[7px] rounded-full bg-ink ring-[3px] ring-bg"
-            />
 
-            <p className="font-mono text-[11px] tabular-nums text-ink-muted">
-              {SITE.education.period}
-            </p>
-            <p className="mt-1 text-sm font-medium text-ink">
-              {SITE.education.degree}
-            </p>
-            <p className="mt-0.5 text-sm text-ink-secondary">
-              {SITE.education.institution}
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-              {SITE.education.focus}
-            </p>
+            <ul className="space-y-5">
+              {SITE.education.map((edu, index) => (
+                <li key={edu.degree} className="relative">
+                  <m.span
+                    aria-hidden="true"
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{
+                      duration: 0.3,
+                      delay: 0.1 + index * 0.1,
+                      ease: EASE,
+                    }}
+                    className={`absolute -left-5 top-[5px] h-[7px] w-[7px] rounded-full ring-[3px] ring-bg ${
+                      index === 0 ? "bg-ink" : "bg-ink-muted"
+                    }`}
+                  />
+
+                  <p className="font-mono text-[11px] tabular-nums text-ink-muted">
+                    {edu.period}
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium text-ink">
+                    {edu.degree}
+                  </p>
+                  <p className="mt-0.5 text-sm text-ink-secondary">
+                    {edu.institution}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    {edu.focus}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

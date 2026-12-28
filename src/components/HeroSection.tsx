@@ -124,22 +124,33 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
       aria-labelledby="intro-heading"
       onMouseMove={handleSectionMove}
       onMouseLeave={handleSectionLeave}
-      className="relative pb-6"
+      className="relative w-full overflow-hidden pb-6 pt-10 sm:pt-14"
     >
-      {/* #4 Interactive spotlight dot layer */}
+      {/* Full-width ambient dot grid fading softly on all 4 sides */}
+      <div
+        aria-hidden="true"
+        className="ambient-dots pointer-events-none absolute inset-0 -z-20 opacity-80"
+      />
+
+      {/* #4 Full-width interactive spotlight dot layer (faded on all sides) */}
       {canHover && (
-        <m.div
+        <div
           aria-hidden="true"
-          style={{
-            opacity: smoothOpacity,
-            maskImage: spotlightMask,
-            WebkitMaskImage: spotlightMask,
-          }}
-          className="ambient-dots-bright pointer-events-none absolute -inset-x-10 -top-14 bottom-0 -z-10"
-        />
+          className="ambient-dots-fade pointer-events-none absolute inset-0 -z-10"
+        >
+          <m.div
+            style={{
+              opacity: smoothOpacity,
+              maskImage: spotlightMask,
+              WebkitMaskImage: spotlightMask,
+            }}
+            className="ambient-dots-bright absolute inset-0"
+          />
+        </div>
       )}
 
-      {/* Identity block */}
+      <div className="mx-auto max-w-[680px] px-5 sm:px-6">
+        {/* Identity block */}
       <div className="flex items-center gap-4">
         {/* #2 Double-ring portrait */}
         <m.div
@@ -284,7 +295,8 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
             </li>
           ))}
         </ul>
-      </m.div>
+        </m.div>
+      </div>
     </section>
   );
 }

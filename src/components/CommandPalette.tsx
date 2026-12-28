@@ -89,7 +89,8 @@ export function CommandPalette({
       { id: "work", label: "Selected Work", group: "Navigate", hint: "03", icon: FolderGit2, onSelect: () => goTo("work") },
       { id: "stack", label: "Stack", group: "Navigate", hint: "04", icon: FolderGit2, onSelect: () => goTo("stack") },
       { id: "activity", label: "GitHub Activity", group: "Navigate", hint: "05", icon: FolderGit2, onSelect: () => goTo("activity") },
-      { id: "contact", label: "Contact", group: "Navigate", hint: "07", icon: Mail, onSelect: () => goTo("contact") },
+      { id: "achievements", label: "Achievements", group: "Navigate", hint: "07", icon: User, onSelect: () => goTo("achievements") },
+      { id: "contact", label: "Contact", group: "Navigate", hint: "08", icon: Mail, onSelect: () => goTo("contact") },
       {
         id: "copy-email",
         label: copied ? "Email copied!" : `Copy email (${SITE.email})`,
