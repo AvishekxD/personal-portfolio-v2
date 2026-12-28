@@ -4,6 +4,14 @@ import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
 
+interface ViewTransition {
+  ready: Promise<void>;
+}
+
+type DocumentWithTransition = Document & {
+  startViewTransition?: (callback: () => void) => ViewTransition;
+};
+
 function getInitialTheme(): Theme {
   if (typeof document === "undefined") return "light";
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
@@ -28,8 +36,7 @@ export function ThemeToggle() {
     return () => media.removeEventListener("change", handleChange);
   }, []);
 
-  const toggle = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
+  const applyTheme = (next: Theme) => {
     document.documentElement.classList.toggle("dark", next === "dark");
     document.documentElement.style.colorScheme = next;
     try {
@@ -38,10 +45,53 @@ export function ThemeToggle() {
     setTheme(next);
   };
 
+  const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    const doc = document as DocumentWithTransition;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (!doc.startViewTransition || prefersReduced) {
+      applyTheme(next);
+      return;
+    }
+
+    const x = event.clientX;
+    const y = event.clientY;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const transition = doc.startViewTransition(() => {
+      applyTheme(next);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 380,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {});
+  };
+
   return (
-    <button
+    <m.button
       type="button"
       onClick={toggle}
+      whileTap={{ scale: 0.94 }}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-line text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
@@ -71,6 +121,6 @@ export function ThemeToggle() {
           </m.span>
         )}
       </AnimatePresence>
-    </button>
+    </m.button>
   );
 }

@@ -20,7 +20,7 @@ export interface StackGroup {
 export const SITE = {
   name: "Abhishek Meena",
   handle: "avishekxd",
-  role: "Full-stack developer · MCA student",
+  role: "Full-stack developer · MCA",
   availability: "Open to opportunities",
   email: "abmeena0000@gmail.com",
   resumePdf: "/Abhishek_Meena_Resume.pdf",
@@ -30,10 +30,11 @@ export const SITE = {
   intro:
     "I build fast, practical web apps with React, Next.js, TypeScript, and Node.js — plus AI-powered Chrome extensions that remove everyday friction.",
   about:
-    "Currently pursuing my Master of Computer Applications (MCA), I focus on clean full-stack architecture, thoughtful UI, and strong fundamentals in data structures and system design. I enjoy taking ideas from a rough sketch to fast, reliable software people actually enjoy using.",
+    "With a Master of Computer Applications (MCA) behind me, I focus on clean full-stack architecture, thoughtful UI, and strong fundamentals in data structures and system design. I enjoy taking ideas from a rough sketch to fast, reliable software people actually enjoy using.",
   education: {
     degree: "Master of Computer Applications (MCA)",
-    status: "In progress",
+    institution: "Amity University Rajasthan",
+    period: "2024–2026",
     focus: "Full-stack engineering, DSA (C++), and system design",
   },
   socials: {
@@ -105,6 +106,16 @@ export const PROJECTS: Project[] = [
     tech: ["JavaScript", "Chrome Extension", "Gemini AI", "LeetCode"],
     repoUrl: "https://github.com/AvishekxD/LeetHelp",
   },
+];
+
+export const SIDE_SKILLS: string[] = [
+  "UI & Interaction Design",
+  "Performance Optimization",
+  "Problem Solving (DSA)",
+  "Prompt Engineering",
+  "API Design",
+  "Responsive Systems",
+  "Technical Documentation",
 ];
 
 export const STACK: StackGroup[] = [

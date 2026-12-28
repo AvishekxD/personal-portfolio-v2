@@ -6,12 +6,14 @@ interface CopyEmailButtonProps {
   email: string;
   label?: string;
   variant?: "solid" | "subtle";
+  onCopied?: (message: string) => void;
 }
 
 export function CopyEmailButton({
   email,
   label = "Copy email",
   variant = "subtle",
+  onCopied,
 }: CopyEmailButtonProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -38,6 +40,7 @@ export function CopyEmailButton({
     }
 
     setCopied(true);
+    onCopied?.(`Copied ${email}`);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setCopied(false), 2000);
   };
@@ -48,9 +51,11 @@ export function CopyEmailButton({
       : "bg-transparent text-ink border border-line hover:bg-surface";
 
   return (
-    <button
+    <m.button
       type="button"
       onClick={handleCopy}
+      whileTap={{ scale: 0.97 }}
+      transition={{ duration: 0.12 }}
       className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors ${classes}`}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -79,6 +84,6 @@ export function CopyEmailButton({
         )}
       </AnimatePresence>
       <span aria-live="polite">{copied ? "Copied" : label}</span>
-    </button>
+    </m.button>
   );
 }

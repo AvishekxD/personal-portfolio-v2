@@ -1,13 +1,55 @@
+import { useEffect, useState } from "react";
+import { m, useScroll, useSpring } from "framer-motion";
+import { Search } from "lucide-react";
 import { SITE } from "../data/portfolio";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "#work", label: "Work" },
-  { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" },
+  { id: "about", href: "#about", label: "About" },
+  { id: "work", href: "#work", label: "Projects" },
+  { id: "contact", href: "#contact", label: "Contact" },
 ];
 
-export function Header() {
+interface HeaderProps {
+  onOpenPalette: () => void;
+}
+
+export function Header({ onOpenPalette }: HeaderProps) {
+  const [activeId, setActiveId] = useState<string>("");
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 34,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((link) =>
+      document.getElementById(link.id),
+    ).filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-20% 0px -60% 0px",
+        threshold: 0,
+      },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <a
@@ -27,21 +69,59 @@ export function Header() {
           </a>
 
           <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-5">
-            <ul className="flex items-center gap-4 sm:gap-5 text-sm text-ink-secondary">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    className="transition-colors hover:text-ink"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+            <ul className="flex items-center gap-4 text-sm sm:gap-5">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeId === link.id;
+                return (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={() => setActiveId(link.id)}
+                      className={`relative py-1 transition-colors ${
+                        isActive
+                          ? "text-ink"
+                          : "text-ink-secondary hover:text-ink"
+                      }`}
+                    >
+                      {link.label}
+                      {isActive && (
+                        <m.span
+                          layoutId="active-nav-underline"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 36,
+                          }}
+                          className="absolute inset-x-0 -bottom-[17px] h-[1.5px] bg-ink"
+                        />
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Open command palette"
+                title="Command palette (Ctrl+K)"
+                className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2 font-mono text-[11px] text-ink-muted transition-colors hover:bg-surface hover:text-ink sm:inline-flex"
+              >
+                <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>⌘K</span>
+              </button>
+              <ThemeToggle />
+            </div>
           </nav>
         </div>
+
+        {/* Hairline scroll-progress bar */}
+        <m.div
+          aria-hidden="true"
+          style={{ scaleX: progress }}
+          className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[1px] origin-left bg-ink/40"
+        />
       </header>
     </>
   );
