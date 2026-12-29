@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 - Page Not Found | Abhishek Meena</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("theme");
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+          const isDark = saved ? saved === "dark" : prefersDark;
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.style.colorScheme = isDark
+            ? "dark"
+            : "light";
+        } catch {}
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f5f5f4;
+        --text: #111110;
+        --text-secondary: #55554f;
+        --text-muted: #787872;
+        --border: #e6e6e3;
+        --dot: #cfcfc9;
+      }
+      .dark {
+        --bg: #0b0b0c;
+        --surface: #141416;
+        --text: #ededeb;
+        --text-secondary: #a1a19c;
+        --text-muted: #7a7a75;
+        --border: #232327;
+        --dot: #34343a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .dots {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.8;
+        background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+        background-size: 22px 22px;
+        mask-image: radial-gradient(
+          ellipse 54% 66% at 50% 46%,
+          #000 0%,
+          rgba(0, 0, 0, 0.45) 40%,
+          rgba(0, 0, 0, 0.12) 70%,
+          transparent 95%
+        );
+        -webkit-mask-image: radial-gradient(
+          ellipse 54% 66% at 50% 46%,
+          #000 0%,
+          rgba(0, 0, 0, 0.45) 40%,
+          rgba(0, 0, 0, 0.12) 70%,
+          transparent 95%
+        );
+      }
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 440px;
+      }
+      .label {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      h1 {
+        margin: 8px 0 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: clamp(3.5rem, 12vw, 4.5rem);
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .title {
+        margin: 12px 0 0;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .desc {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+      }
+      a {
+        margin-top: 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 6px;
+        background: var(--text);
+        color: var(--bg);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: opacity 0.15s ease;
+      }
+      a:hover {
+        opacity: 0.9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dots" aria-hidden="true"></div>
+    <main class="wrap">
+      <p class="label">Error</p>
+      <h1>404</h1>
+      <p class="title">Page not found.</p>
+      <p class="desc">
+        The page <code id="path">/</code> doesn't exist or may have been moved.
+      </p>
+      <a href="/">← Go to Homepage</a>
+    </main>
+    <script>
+      document.getElementById("path").textContent = window.location.pathname;
+    </script>
+  </body>
+</html>

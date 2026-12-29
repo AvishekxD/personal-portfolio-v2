@@ -1,38 +1,26 @@
-# Abhishek Meena — Portfolio v2
+# Abhishek Meena - Portfolio v2
 
-Minimal, fast single-page developer portfolio built with **Vite**, **React**, **TypeScript**, **Tailwind CSS v4**, and **Framer Motion** (`LazyMotion` + `domMax`), ready for **Cloudflare** static deployment.
+<p align="center">
+  <img src="./docs/hero-preview.jpg" alt="Portfolio v2 Hero Preview" width="100%" />
+</p>
 
-## Local Development
+## Highlights
 
-```bash
-npm install
-npm run dev
-```
+- **Single-page editorial layout** - Hero, About, Education + Profiles, Selected Work, Stack, GitHub Activity, Side Skills, Achievements, Contact, and Footer.
+- **Framer Motion craft** - Cursor-tracked dot-grid spotlight, clip-mask hero reveal, magnetic Resume CTA, gliding `layoutId` hover highlights, scroll-linked reading highlight, hairline scroll progress bar, and radial View Transition theme toggle (all honoring `prefers-reduced-motion`).
+- **Live GitHub Activity** - 53-week contribution graph with `Green / Mono` cross-fade, count-up stats (past year, active days, best streak), peak-day readout, and `sessionStorage` caching.
+- **Cross-linked filtering & `⌘K` palette** - Filter projects by category or click tech pills in either `Selected Work` or `Stack`; jump to any section, copy email, open Resume, or toggle theme via `Ctrl/Cmd + K`.
+- **Fast & accessible** - Self-hosted `Inter` and `Space Mono` fonts, 14 KB cropped portrait, keyboard-accessible dialogs, semantic HTML, JSON-LD `Person` schema, `robots.txt`, `sitemap.xml`, and `1200×630` Open Graph card.
 
-## Build & Verify
+## Tech Stack
 
-```bash
-npm run typecheck
-npm run build
-npm run preview
-```
+- **Framework:** React 19 + Vite 8 + TypeScript 7
+- **Styling:** Tailwind CSS v4 + CSS custom properties (light & dark mode)
+- **Animation:** Framer Motion (`LazyMotion` + `domMax`, `MotionConfig`)
+- **Icons:** Lucide React + minimal inline brand SVGs
+- **Fonts:** `@fontsource-variable/inter` & `@fontsource/space-mono`
+- **Hosting:** Cloudflare Pages (`dist/` + `public/_headers`)
 
-## Before Deploying
+## Archive
 
-1. Update `email` in `src/data/portfolio.ts` with your real contact email.
-2. Add/update any newer projects in `src/data/portfolio.ts`.
-3. Optionally optimize `public/me.jpg` to a ~256×256 WebP for an even smaller initial payload.
-
-## Deploy on Cloudflare
-
-### Option A: Cloudflare Dashboard (GitHub)
-- Connect this repository to Cloudflare Workers & Pages.
-- Build command: `npm run build`
-- Output directory: `dist`
-
-### Option B: Wrangler CLI
-```bash
-npx wrangler deploy
-```
-
-Uses `wrangler.jsonc` (Static Assets) and `public/_headers` (security + caching headers).
+- **Portfolio v1:** [avishekxd.vercel.app](https://avishekxd.vercel.app/)

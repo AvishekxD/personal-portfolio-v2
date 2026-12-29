@@ -10,6 +10,7 @@ import { GithubGraph } from "./components/GithubGraph";
 import { Header } from "./components/Header";
 import { HeroSection } from "./components/HeroSection";
 import { LiveClock } from "./components/LiveClock";
+import { NotFoundPage } from "./components/NotFoundPage";
 import { ProjectsSection } from "./components/ProjectsSection";
 import { StackSection } from "./components/StackSection";
 import { Toast } from "./components/Toast";
@@ -46,6 +47,20 @@ export function App() {
       }
     };
   }, []);
+
+  const pathname =
+    typeof window !== "undefined" ? window.location.pathname : "/";
+  const isNotFound = pathname !== "/" && pathname !== "/index.html";
+
+  if (isNotFound) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <LazyMotion features={domMax} strict>
+          <NotFoundPage pathname={pathname} />
+        </LazyMotion>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

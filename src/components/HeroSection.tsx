@@ -153,8 +153,8 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
       )}
 
       <div className="mx-auto max-w-[680px] px-5 sm:px-6">
-        {/* Identity block */}
-      <div className="flex items-center gap-4">
+        {/* Identity block (centered on mobile, left-aligned on sm+) */}
+      <div className="flex flex-col items-center gap-3.5 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
         {/* #2 Double-ring portrait */}
         <m.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -169,7 +169,7 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
             width={72}
             height={72}
             fetchPriority="high"
-            className="h-[66px] w-[66px] rounded-full border border-line object-cover sm:h-[72px] sm:w-[72px]"
+            className="h-[84px] w-[84px] rounded-full border border-line object-cover sm:h-[72px] sm:w-[72px]"
           />
         </m.div>
 
@@ -181,14 +181,14 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
               initial={{ y: "100%" }}
               animate={{ y: "0%" }}
               transition={{ duration: 0.5, ease: EASE_EXPO }}
-              className="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+              className="text-2xl font-semibold tracking-tight text-ink sm:text-2xl"
             >
               {SITE.name}
             </m.h1>
           </div>
 
           {/* #3 Quiet vertical-roll subtitle (easy to remove if you prefer static) */}
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-secondary">
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-ink-secondary sm:mt-0.5 sm:justify-start">
             <span>Full-stack developer</span>
             <span aria-hidden="true" className="text-ink-muted">
               ·
@@ -214,7 +214,7 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, delay: 0.14 }}
-            className="mt-1 inline-flex items-center gap-2 font-mono text-[11px] text-ink-muted"
+            className="mt-1.5 inline-flex items-center justify-center gap-2 font-mono text-[11px] text-ink-muted sm:mt-1 sm:justify-start"
           >
             <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
               <m.span
@@ -239,12 +239,12 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
       </div>
 
       {/* #5 Clip-mask intro reveal */}
-      <div className="mt-6 overflow-hidden">
+      <div className="mt-5 overflow-hidden sm:mt-6">
         <m.p
           initial={{ y: "40%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
           transition={{ duration: 0.55, delay: 0.12, ease: EASE_EXPO }}
-          className="max-w-[60ch] text-[15px] leading-relaxed text-ink-secondary sm:text-base"
+          className="mx-auto max-w-[60ch] text-center text-[15px] leading-relaxed text-ink-secondary sm:mx-0 sm:text-left sm:text-base"
         >
           {SITE.intro}
         </m.p>
@@ -255,7 +255,7 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.2, ease: EASE_EXPO }}
-        className="mt-6 flex flex-wrap items-center gap-2.5"
+        className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start"
       >
         {/* #6 Magnetic Resume button */}
         <m.a
