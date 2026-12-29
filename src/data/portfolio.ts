@@ -90,7 +90,7 @@ export const PROJECTS: Project[] = [
       "Exports clean variation trees and positions to SVG, 4K PNG, and A4 PDF.",
     ],
     tech: ["TypeScript", "Canvas2D", "FSRS", "PGN"],
-    repoUrl: "https://github.com/AvishekxD/Variation",
+    liveUrl: "https://variation-3fh.pages.dev/",
   },
   {
     id: "aether",
