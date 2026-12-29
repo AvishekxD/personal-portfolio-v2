@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LazyMotion, MotionConfig, domMax, m } from "framer-motion";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { AboutSection } from "./components/AboutSection";
+import { AchievementsSection } from "./components/AchievementsSection";
 import { CommandPalette } from "./components/CommandPalette";
 import { ContactSection } from "./components/ContactSection";
 import { EducationSection } from "./components/EducationSection";
@@ -12,7 +13,7 @@ import { LiveClock } from "./components/LiveClock";
 import { ProjectsSection } from "./components/ProjectsSection";
 import { StackSection } from "./components/StackSection";
 import { Toast } from "./components/Toast";
-import { ACHIEVEMENTS, SITE, SIDE_SKILLS } from "./data/portfolio";
+import { SITE, SIDE_SKILLS } from "./data/portfolio";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -139,45 +140,7 @@ export function App() {
             </m.section>
 
             {/* Achievements */}
-            <m.section
-              id="achievements"
-              aria-labelledby="achievements-heading"
-              className="scroll-mt-20 py-6"
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.3, ease: EASE }}
-            >
-              <h2
-                id="achievements-heading"
-                className="mb-3.5 font-mono text-xs uppercase tracking-[0.14em] text-ink-muted"
-              >
-                <span className="mr-2 opacity-50">07</span>Achievements
-              </h2>
-
-              <ul className="divide-y divide-line border-y border-line">
-                {ACHIEVEMENTS.map((item) => (
-                  <li
-                    key={item.title}
-                    className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink">
-                        {item.title}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
-                        {item.detail}
-                      </p>
-                    </div>
-                    {item.year && (
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
-                        {item.year}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </m.section>
+            <AchievementsSection />
 
             {/* Contact */}
             <ContactSection onCopied={showToast} />

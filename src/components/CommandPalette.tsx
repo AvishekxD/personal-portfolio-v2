@@ -40,6 +40,16 @@ export function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    };
+  }, []);
 
   const commands = useMemo<CommandItem[]>(() => {
     const goTo = (id: string) => {
@@ -73,7 +83,8 @@ export function CommandPalette({
       }
       setCopied(true);
       onCopied?.(`Copied ${SITE.email}`);
-      window.setTimeout(() => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
         setCopied(false);
         onOpenChange(false);
       }, 650);
@@ -109,7 +120,7 @@ export function CommandPalette({
         id: "theme",
         label: "Toggle light / dark theme",
         group: "Actions",
-        icon: document.documentElement.classList.contains("dark") ? Sun : Moon,
+        icon: open && document.documentElement.classList.contains("dark") ? Sun : Moon,
         onSelect: toggleTheme,
       },
       { id: "github", label: "GitHub", group: "Profiles", icon: ArrowUpRight, onSelect: () => openExternal(SITE.socials.github) },
@@ -117,7 +128,7 @@ export function CommandPalette({
       { id: "twitter", label: "X / Twitter", group: "Profiles", icon: ArrowUpRight, onSelect: () => openExternal(SITE.socials.twitter) },
       { id: "leetcode", label: "LeetCode", group: "Profiles", icon: ArrowUpRight, onSelect: () => openExternal(SITE.socials.leetcode) },
     ];
-  }, [copied, onOpenChange, onCopied]);
+  }, [open, copied, onOpenChange, onCopied]);
 
   const filtered = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
@@ -145,9 +156,29 @@ export function CommandPalette({
 
   useEffect(() => {
     if (open) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
       setQuery("");
       setActiveIndex(0);
-      window.setTimeout(() => inputRef.current?.focus(), 20);
+      setCopied(false);
+      focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 20);
+
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        if (focusTimerRef.current !== null) {
+          window.clearTimeout(focusTimerRef.current);
+          focusTimerRef.current = null;
+        }
+        if (copyTimerRef.current !== null) {
+          window.clearTimeout(copyTimerRef.current);
+          copyTimerRef.current = null;
+        }
+        previousFocusRef.current?.focus();
+      };
     }
   }, [open]);
 

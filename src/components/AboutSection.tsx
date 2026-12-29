@@ -1,5 +1,11 @@
 import { useRef } from "react";
-import { m, useScroll, useTransform, type MotionValue } from "framer-motion";
+import {
+  m,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { SITE } from "../data/portfolio";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -39,16 +45,19 @@ function ScrollWord({
   total,
   progress,
   tightAfter,
+  reduceMotion,
 }: {
   token: RevealToken;
   index: number;
   total: number;
   progress: MotionValue<number>;
   tightAfter: boolean;
+  reduceMotion: boolean;
 }) {
   const start = (index / total) * 0.72;
   const end = Math.min(start + 0.24, 1);
-  const opacity = useTransform(progress, [start, end], [0.32, 1]);
+  const scrollOpacity = useTransform(progress, [start, end], [0.32, 1]);
+  const opacity = reduceMotion ? 1 : scrollOpacity;
   const marginClass = tightAfter ? "" : "mr-[0.28em]";
 
   if (token.href) {
@@ -75,6 +84,7 @@ function ScrollWord({
 
 export function AboutSection() {
   const textRef = useRef<HTMLParagraphElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll({
     target: textRef,
     offset: ["start 92%", "end 58%"],
@@ -113,6 +123,7 @@ export function AboutSection() {
               total={TOKENS.length}
               progress={scrollYProgress}
               tightAfter={tightAfter}
+              reduceMotion={reduceMotion}
             />
           );
         })}

@@ -28,7 +28,7 @@ export const SITE = {
     "https://docs.google.com/document/d/1fWbd5MTpH4Nq9hP2WOv-b9X2FToqGGm_dqoQ32iH6Nk/edit?usp=sharing",
   portfolioV1Url: "https://avishekxd.vercel.app/",
   intro:
-    "I build fast, practical web apps with React, Next.js, TypeScript, and Node.js — plus AI-powered Chrome extensions that remove everyday friction.",
+    "I build fast, practical web apps with React, Next.js, TypeScript, and Node.js, plus AI-powered Chrome extensions that remove everyday friction.",
   about:
     "With a Master of Computer Applications (MCA) behind me, I focus on clean full-stack architecture, thoughtful UI, and strong fundamentals in data structures and system design. I enjoy taking ideas from a rough sketch to fast, reliable software people actually enjoy using.",
   atAGlance: [
@@ -198,7 +198,16 @@ export const ACHIEVEMENTS: Achievement[] = [
 export const STACK: StackGroup[] = [
   {
     label: "Frontend",
-    items: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "Framer Motion"],
+    items: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "JavaScript",
+      "Tailwind CSS",
+      "Framer Motion",
+      "Three.js",
+      "Canvas2D",
+    ],
   },
   {
     label: "Backend & Data",
@@ -206,6 +215,13 @@ export const STACK: StackGroup[] = [
   },
   {
     label: "Core & Tools",
-    items: ["C++", "DSA", "Chrome Extensions", "Gemini AI", "Git & GitHub", "Cloudflare"],
+    items: [
+      "C++",
+      "DSA",
+      "Chrome Extension",
+      "Gemini AI",
+      "Git & GitHub",
+      "Cloudflare",
+    ],
   },
 ];

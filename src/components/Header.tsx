@@ -47,7 +47,16 @@ export function Header({ onOpenPalette }: HeaderProps) {
     );
 
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    const clearAtTop = () => {
+      if (window.scrollY < 140) setActiveId("");
+    };
+    window.addEventListener("scroll", clearAtTop, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", clearAtTop);
+    };
   }, []);
 
   return (
@@ -68,8 +77,8 @@ export function Header({ onOpenPalette }: HeaderProps) {
             {SITE.handle}
           </a>
 
-          <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-5">
-            <ul className="flex items-center gap-4 text-sm sm:gap-5">
+          <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-5">
+            <ul className="flex items-center gap-3 text-sm sm:gap-5">
               {NAV_LINKS.map((link) => {
                 const isActive = activeId === link.id;
                 return (

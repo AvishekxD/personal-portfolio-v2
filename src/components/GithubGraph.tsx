@@ -123,7 +123,7 @@ export function GithubGraph() {
         return res.json() as Promise<ContributionResponse>;
       })
       .then((json) => {
-        if (!Array.isArray(json.contributions)) {
+        if (!Array.isArray(json.contributions) || json.contributions.length === 0) {
           throw new Error("Unexpected response");
         }
         writeCache(json);

@@ -4,6 +4,7 @@ import {
   m,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
 } from "framer-motion";
 import { FileText } from "lucide-react";
@@ -64,6 +65,7 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [canHover, setCanHover] = useState(false);
+  const reduceMotion = useReducedMotion() ?? false;
 
   // #4 Cursor spotlight over dot grid (zero React re-renders)
   const mouseX = useMotionValue(-300);
@@ -84,13 +86,14 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
     setCanHover(window.matchMedia("(pointer: fine)").matches);
   }, []);
 
-  // #3 Vertical-roll focus phrase cycle
+  // #3 Vertical-roll focus phrase cycle (paused when reduced motion is preferred)
   useEffect(() => {
+    if (reduceMotion) return;
     const id = window.setInterval(() => {
       setPhraseIndex((prev) => (prev + 1) % FOCUS_PHRASES.length);
     }, 3200);
     return () => window.clearInterval(id);
-  }, []);
+  }, [reduceMotion]);
 
   const handleSectionMove = (event: React.MouseEvent<HTMLElement>) => {
     if (!canHover || !sectionRef.current) return;
@@ -215,7 +218,11 @@ export function HeroSection({ onCopied }: HeroSectionProps) {
           >
             <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
               <m.span
-                animate={{ scale: [1, 2.3, 2.3], opacity: [0.65, 0, 0] }}
+                animate={
+                  reduceMotion
+                    ? undefined
+                    : { scale: [1, 2.3, 2.3], opacity: [0.65, 0, 0] }
+                }
                 transition={{
                   duration: 2.2,
                   repeat: Infinity,
